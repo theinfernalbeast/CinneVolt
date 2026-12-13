@@ -19,7 +19,8 @@ import {
   Vector2,
   WebGLRenderer,
 } from 'three';
-import { BOTTLE_SOURCE_IMAGE_URL, BottleStaticCutout } from './BottleStaticCutout';
+import { BOTTLE_SOURCE_IMAGE_URL } from '../constants/launch';
+import { BottleStaticCutout } from './BottleStaticCutout';
 
 interface CinnavoltBottleShowcaseProps {
   scrollProgress?: number;
@@ -101,6 +102,7 @@ const CinnavoltBottleShowcase: React.FC<CinnavoltBottleShowcaseProps> = ({
   const smoothScrollRef = useRef(scrollProgress);
   const pointerRef = useRef({ x: 0, y: 0 });
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [textureReady, setTextureReady] = useState(false);
 
   useEffect(() => {
     scrollRef.current = scrollProgress;
@@ -289,6 +291,7 @@ const CinnavoltBottleShowcase: React.FC<CinnavoltBottleShowcaseProps> = ({
         CROP_H
       );
       bottleTexture.needsUpdate = true;
+      setTextureReady(true);
     };
     img.onerror = () => {
       if (!disposed) setFallbackMode(true);
@@ -449,11 +452,20 @@ const CinnavoltBottleShowcase: React.FC<CinnavoltBottleShowcaseProps> = ({
         {fallbackMode ? (
           <BottleStaticCutout />
         ) : (
-          <div
-            ref={mountRef}
-            aria-label="Cinnavolt 75 mL cinnamon energy shot bottle with subtle 3D tilt"
-            className="relative z-10 w-full h-full"
-          />
+          <>
+            {!textureReady && (
+              <div className="absolute inset-0 z-20 flex items-center justify-center">
+                <BottleStaticCutout />
+              </div>
+            )}
+            <div
+              ref={mountRef}
+              aria-label="Cinnavolt 75 mL cinnamon energy shot bottle with subtle 3D tilt"
+              className={`relative z-10 w-full h-full transition-opacity duration-200 ${
+                textureReady ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </>
         )}
       </div>
     </div>
